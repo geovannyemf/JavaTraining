@@ -3,7 +3,17 @@ package com.app.codechallenges.arraysmanipulation;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Calculates and displays the proportion of positive, negative, and zero numbers
+ * in an integer list, formatted to 6 decimal places.
+ */
 public class PlusMinus {
+	/**
+	 * Calculates the proportion of positive, negative, and zero numbers in a list.
+	 * Prints each proportion on a separate line formatted to 6 decimal places.
+	 * 
+	 * @param arr list of integers to analyze
+	 */
 	public static void plusMinus(List<Integer> arr) {
 //		System.out.println("Positives");
 //		
@@ -25,6 +35,11 @@ public class PlusMinus {
 		System.out.println(String.format("%.6f", zer));
 	}
 	
+	/**
+	 * Main method that demonstrates the PlusMinus functionality.
+	 * 
+	 * @param arg command-line arguments (not used)
+	 */
 	public static void main(String arg[]) {
 		List<Integer> arr = new ArrayList<Integer>();
 //		arr = [-4, 3, -9, 0, 4, 1]

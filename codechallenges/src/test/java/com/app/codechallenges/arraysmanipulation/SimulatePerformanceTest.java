@@ -148,7 +148,7 @@ public class SimulatePerformanceTest {
      */
     @Test
     public void testSQLExceptionHandling() throws Exception {
-    	SQLException ex = new SQLException("DB error");
+    	SQLException ex = new SQLException("testSQLExceptionHandling DB error");
 
         try (MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
             mockedDriverManager

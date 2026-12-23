@@ -1,0 +1,33 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "ValidParentheses",
+            "request": "launch",
+            "mainClass": "com.app.codechallenges.leetcode.validparentheses.ValidParentheses",
+            "projectName": "codechallenges"
+        },
+        {
+            "type": "java",
+            "name": "KthLargest",
+            "request": "launch",
+            "mainClass": "com.app.codechallenges.leetcode.kthlargest.KthLargest",
+            "projectName": "codechallenges"
+        },
+        {
+            "type": "java",
+            "name": "ReverseLinkedList",
+            "request": "launch",
+            "mainClass": "com.app.codechallenges.leetcode.reverselinkedlist.ReverseLinkedList",
+            "projectName": "codechallenges"
+        },
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",
+            "mainClass": "${file}",
+            "projectName": "codechallenges"
+        }
+    ]
+}

@@ -1,0 +1,525 @@
+<title>codedecode — Algorithm Flow</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --green: #39d353;
+    --blue: #58a6ff;
+    --yellow: #e3b341;
+    --grey: #484f58;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --font: 'Courier New', Courier, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+    color: var(--grey);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+    color: var(--grey);
+    margin-bottom: 2.5rem;
+  }
+
+  .subtitle span { color: var(--green); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    font-size: 0.75rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 2px;
+  }
+
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0 1.2rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    position: relative;
+  }
+  .step.visible { opacity: 1; transform: translateY(0); }
+
+  .step-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .step-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 0.85rem;
+    transition: background 0.3s, border-color 0.3s;
+    z-index: 1;
+  }
+  .step.visible .step-dot { background: var(--blue); border-color: var(--blue); }
+  .step.copy.visible .step-dot { background: var(--yellow); border-color: var(--yellow); }
+  .step-connector {
+    width: 2px;
+    flex: 1;
+    background: var(--border);
+    min-height: 1rem;
+  }
+  .step:last-child .step-connector { display: none; }
+
+  .step-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .step.copy .step-card { border-color: #3d3015; }
+  .step.done .step-card { border-color: #1a3a1a; }
+
+  .step-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .step-num {
+    font-size: 0.7rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+  }
+
+  .step-action {
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+  .write .step-action { color: var(--green); }
+  .copy .step-action { color: var(--yellow); }
+  .done .step-action { color: var(--purple); }
+
+  .step-cost {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--grey);
+  }
+  .step-cost strong { color: var(--text); }
+
+  .string-visual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-bottom: 0.5rem;
+  }
+
+  .char-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .char {
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .char-idx {
+    font-size: 0.6rem;
+    color: var(--grey);
+    width: 26px;
+    text-align: center;
+  }
+
+  .char.built { background: #1c2128; border-color: var(--border); color: var(--text); }
+  .char.pointer-i { background: #1c3a5c; border-color: var(--blue); color: var(--blue); }
+  .char.matched { background: #3d3015; border-color: var(--yellow); color: var(--yellow); }
+  .char.new-write { background: #1a3a1a; border-color: var(--green); color: var(--green); }
+  .char.new-copy { background: #3d3015; border-color: var(--yellow); color: var(--yellow); }
+  .char.pending { background: transparent; border-color: transparent; color: var(--grey); }
+  .char.source { background: #2a1f3d; border-color: var(--purple); color: var(--purple); }
+
+  .compare-detail {
+    font-size: 0.72rem;
+    color: var(--grey);
+    margin-top: 0.4rem;
+    line-height: 1.6;
+    border-left: 2px solid var(--border);
+    padding-left: 0.6rem;
+  }
+  .compare-detail .match { color: var(--yellow); }
+  .compare-detail .nomatch { color: var(--grey); }
+  .compare-detail .label { color: var(--blue); }
+
+  .summary {
+    margin-top: 2rem;
+    background: var(--bg2);
+    border: 1px solid var(--green);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.3s;
+  }
+  .summary.visible { opacity: 1; }
+  .summary-title {
+    font-size: 0.7rem;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .summary-rows { display: flex; flex-direction: column; gap: 0.3rem; }
+  .summary-row {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .summary-row .op { color: var(--grey); width: 5rem; }
+  .summary-row .chars { color: var(--text); flex: 1; }
+  .summary-row .cost-val { color: var(--green); width: 5rem; text-align: right; }
+  .summary-total {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+  .summary-total .label { color: var(--grey); }
+  .summary-total .val { color: var(--green); font-size: 1.2rem; }
+
+  .controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  button {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.8rem;
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  button:hover { border-color: var(--blue); color: var(--blue); }
+  button.active { border-color: var(--green); color: var(--green); }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f8fa;
+      --bg2: #ffffff;
+      --border: #d0d7de;
+      --text: #24292f;
+      --green: #1a7f37;
+      --blue: #0969da;
+      --yellow: #9a6700;
+      --grey: #656d76;
+      --purple: #8250df;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f8fa;
+    --bg2: #ffffff;
+    --border: #d0d7de;
+    --text: #24292f;
+    --green: #1a7f37;
+    --blue: #0969da;
+    --yellow: #9a6700;
+    --grey: #656d76;
+    --purple: #8250df;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --green: #39d353;
+    --blue: #58a6ff;
+    --yellow: #e3b341;
+    --grey: #484f58;
+    --purple: #bc8cff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step, .summary { transition: none; }
+  }
+</style>
+
+<h1>Algorithm Flow</h1>
+<p class="subtitle">Building <span>"codedecode"</span> -- minimum cost</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#484f58"></div> pending</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c9d1d9"></div> built</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div> i (current position)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e3b341"></div> match / copy</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#39d353"></div> new char</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#bc8cff"></div> copy source</div>
+</div>
+
+<div class="controls">
+  <button id="btn-prev" onclick="prev()">&#8592; Prev</button>
+  <button id="btn-next" onclick="next()">Next &#8594;</button>
+  <button onclick="reset()">Reset</button>
+  <button id="btn-auto" onclick="toggleAuto()">&#9654; Auto</button>
+</div>
+
+<div class="steps" id="steps-container"></div>
+<div class="summary" id="summary"></div>
+
+<script>
+const TARGET = "codedecode";
+
+const STEPS = [
+  {
+    i: 0, action: "write", char: "c", bestLen: 0, cost: 4, totalCost: 4,
+    built: "",
+    detail: "No built yet. Write 'c'.",
+    comparisons: []
+  },
+  {
+    i: 1, action: "write", char: "o", bestLen: 0, cost: 4, totalCost: 8,
+    built: "c",
+    detail: "'o' not in built \"c\". Write 'o'.",
+    comparisons: [
+      { start: 0, tries: [{ bi: 0, bc: "c", ti: 1, tc: "o", match: false }] }
+    ]
+  },
+  {
+    i: 2, action: "write", char: "d", bestLen: 0, cost: 4, totalCost: 12,
+    built: "co",
+    detail: "'d' not in built \"co\". Write 'd'.",
+    comparisons: [
+      { start: 0, tries: [{ bi: 0, bc: "c", ti: 2, tc: "d", match: false }] },
+      { start: 1, tries: [{ bi: 1, bc: "o", ti: 2, tc: "d", match: false }] }
+    ]
+  },
+  {
+    i: 3, action: "write", char: "e", bestLen: 0, cost: 4, totalCost: 16,
+    built: "cod",
+    detail: "'e' not in built \"cod\". Write 'e'.",
+    comparisons: [
+      { start: 0, tries: [{ bi: 0, bc: "c", ti: 3, tc: "e", match: false }] },
+      { start: 1, tries: [{ bi: 1, bc: "o", ti: 3, tc: "e", match: false }] },
+      { start: 2, tries: [{ bi: 2, bc: "d", ti: 3, tc: "e", match: false }] }
+    ]
+  },
+  {
+    i: 4, action: "copy", char: "de", bestLen: 2, cost: 4, totalCost: 20,
+    built: "code",
+    sourceStart: 2, sourceEnd: 3,
+    detail: "Best match in built \"code\": from index 2 ('d') matches 2 chars: \"de\".",
+    comparisons: [
+      { start: 0, tries: [{ bi: 0, bc: "c", ti: 4, tc: "d", match: false }] },
+      { start: 1, tries: [{ bi: 1, bc: "o", ti: 4, tc: "d", match: false }] },
+      { start: 2, tries: [
+        { bi: 2, bc: "d", ti: 4, tc: "d", match: true },
+        { bi: 3, bc: "e", ti: 5, tc: "e", match: true },
+        { bi: 4, bc: "?", ti: 6, tc: "c", match: false, note: "built[4] does not exist -- STOP" }
+      ]},
+      { start: 3, tries: [{ bi: 3, bc: "e", ti: 4, tc: "d", match: false }] }
+    ]
+  },
+  {
+    i: 6, action: "copy", char: "code", bestLen: 4, cost: 4, totalCost: 24,
+    built: "codede",
+    sourceStart: 0, sourceEnd: 3,
+    detail: "Best match in built \"codede\": from index 0 ('c') matches 4 chars: \"code\".",
+    comparisons: [
+      { start: 0, tries: [
+        { bi: 0, bc: "c", ti: 6, tc: "c", match: true },
+        { bi: 1, bc: "o", ti: 7, tc: "o", match: true },
+        { bi: 2, bc: "d", ti: 8, tc: "d", match: true },
+        { bi: 3, bc: "e", ti: 9, tc: "e", match: true },
+        { bi: 4, bc: "d", ti: 10, tc: "?", match: false, note: "end of target -- STOP" }
+      ]}
+    ]
+  }
+];
+
+let current = -1;
+let autoTimer = null;
+
+function buildStringVisual(step) {
+  const n = TARGET.length;
+  let html = '<div class="string-visual">';
+
+  for (let idx = 0; idx < n; idx++) {
+    let cls = "pending";
+    let ch = TARGET[idx];
+
+    if (idx < step.i) cls = "built";
+    if (step.action === "copy" && idx >= step.sourceStart && idx <= step.sourceEnd) cls = "source";
+    if (idx === step.i && step.action === "write") cls = "new-write";
+    if (step.action === "copy" && idx >= step.i && idx < step.i + step.bestLen) cls = "new-copy";
+    if (idx === step.i && step.action !== "copy") cls = "pointer-i";
+
+    html += `<div class="char-box">
+      <div class="char ${cls}">${ch}</div>
+      <div class="char-idx">${idx}</div>
+    </div>`;
+  }
+
+  html += '</div>';
+  return html;
+}
+
+function buildComparisons(step) {
+  if (!step.comparisons || step.comparisons.length === 0) return "";
+  let html = '<div class="compare-detail">';
+  html += `<span class="label">Comparisons (i=${step.i}, built="${step.built}"):</span><br>`;
+
+  step.comparisons.forEach(cmp => {
+    cmp.tries.forEach(t => {
+      if (t.match === false && t.note) {
+        html += `&nbsp;&nbsp;built[${t.bi}]='<span class="nomatch">${t.bc}</span>' &nbsp;-- ${t.note}<br>`;
+      } else if (t.match) {
+        html += `&nbsp;&nbsp;built[${t.bi}]='<span class="match">${t.bc}</span>' == target[${t.ti}]='<span class="match">${t.tc}</span>' v<br>`;
+      } else {
+        html += `&nbsp;&nbsp;built[${t.bi}]='<span class="nomatch">${t.bc}</span>' != target[${t.ti}]='<span class="nomatch">${t.tc}</span>'<br>`;
+      }
+    });
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function renderSteps() {
+  const container = document.getElementById("steps-container");
+  container.innerHTML = "";
+
+  STEPS.forEach((step, idx) => {
+    const actionLabel = step.action === "write"
+      ? `Write '${step.char}'`
+      : `Copy "${step.char}" (${step.bestLen} chars)`;
+
+    const div = document.createElement("div");
+    div.className = `step ${step.action}`;
+    div.id = `step-${idx}`;
+
+    div.innerHTML = `
+      <div class="step-line">
+        <div class="step-dot"></div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-num">STEP ${idx + 1} &nbsp;/&nbsp; i=${step.i}</span>
+          <span class="step-action">${actionLabel}</span>
+          <span class="step-cost">total: <strong>${step.totalCost}</strong> credits</span>
+        </div>
+        ${buildStringVisual(step)}
+        ${buildComparisons(step)}
+      </div>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+function showSummary() {
+  const el = document.getElementById("summary");
+  el.innerHTML = `
+    <div class="summary-title">Final Summary</div>
+    <div class="summary-rows">
+      <div class="summary-row"><span class="op">write 'c'</span><span class="chars">T = "c"</span><span class="cost-val">+4</span></div>
+      <div class="summary-row"><span class="op">write 'o'</span><span class="chars">T = "co"</span><span class="cost-val">+4</span></div>
+      <div class="summary-row"><span class="op">write 'd'</span><span class="chars">T = "cod"</span><span class="cost-val">+4</span></div>
+      <div class="summary-row"><span class="op">write 'e'</span><span class="chars">T = "code"</span><span class="cost-val">+4</span></div>
+      <div class="summary-row"><span class="op">copy "de"</span><span class="chars">T = "codede"</span><span class="cost-val">+4</span></div>
+      <div class="summary-row"><span class="op">copy "code"</span><span class="chars">T = "codedecode"</span><span class="cost-val">+4</span></div>
+    </div>
+    <div class="summary-total">
+      <span class="label">Minimum total cost</span>
+      <span class="val">24 credits</span>
+    </div>
+  `;
+  el.classList.add("visible");
+}
+
+function next() {
+  if (current < STEPS.length - 1) {
+    current++;
+    document.getElementById(`step-${current}`).classList.add("visible");
+    if (current === STEPS.length - 1) showSummary();
+  }
+  updateButtons();
+}
+
+function prev() {
+  if (current >= 0) {
+    document.getElementById(`step-${current}`).classList.remove("visible");
+    if (current === STEPS.length - 1) {
+      document.getElementById("summary").classList.remove("visible");
+    }
+    current--;
+  }
+  updateButtons();
+}
+
+function reset() {
+  stopAuto();
+  current = -1;
+  document.querySelectorAll(".step").forEach(el => el.classList.remove("visible"));
+  document.getElementById("summary").classList.remove("visible");
+  updateButtons();
+}
+
+function toggleAuto() {
+  if (autoTimer) { stopAuto(); return; }
+  document.getElementById("btn-auto").classList.add("active");
+  document.getElementById("btn-auto").textContent = "Pause";
+  autoTimer = setInterval(() => {
+    if (current >= STEPS.length - 1) { stopAuto(); return; }
+    next();
+  }, 1200);
+}
+
+function stopAuto() {
+  clearInterval(autoTimer);
+  autoTimer = null;
+  document.getElementById("btn-auto").classList.remove("active");
+  document.getElementById("btn-auto").textContent = "Auto";
+}
+
+function updateButtons() {
+  document.getElementById("btn-prev").disabled = current < 0;
+  document.getElementById("btn-next").disabled = current >= STEPS.length - 1;
+}
+
+renderSteps();
+updateButtons();
+</script>

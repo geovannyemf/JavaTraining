@@ -100,7 +100,7 @@ public class SimulatePerformance {
 
             // Create and execute a query that joins two large tables
             Statement statement = connection.createStatement();
-            ResultSet result = statement.executeQuery("SELECT ct.*, act.value\n" +
+            ResultSet result = statement.executeQuery("SELECT TOP 1 ct.*, act.value\n" +
                     "FROM costly_table ct\n" +
                     "JOIN another_costly_table act ON ct.id = act.fk_costly_table\n" +
                     "WHERE ct.column_b LIKE '%Value B%'\n" +
